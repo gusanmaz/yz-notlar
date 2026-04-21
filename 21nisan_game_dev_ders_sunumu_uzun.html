@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vibe Coding ile Oyun Geliştirme — Tam Sunum</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+
+<style>
+:root {
+    --accent: #059669;
+    --secondary: #7c3aed;
+    --warm: #ea580c;
+    --bg: #ffffff;
+    --surface: #f9fafb;
+    --ink: #1f2937;
+    --ink-soft: #4b5563;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --th-bg: #f3f4f6;
+    --code-bg: #f3f4f6;
+    --code-fg: #dc2626;
+}
+[data-theme="dark"] {
+    --bg: #0b1020;
+    --surface: #151a2e;
+    --ink: #e5e7eb;
+    --ink-soft: #d1d5db;
+    --muted: #9ca3af;
+    --border: #2a3250;
+    --th-bg: #1f2640;
+    --code-bg: #1f2640;
+    --code-fg: #f87171;
+    --accent: #34d399;
+    --secondary: #a78bfa;
+    --warm: #fb923c;
+}
+html, body { background: var(--bg); }
+.reveal { color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 28px; }
+.reveal .slides { text-align: center; }
+.reveal .slides section { color: var(--ink); }
+
+.reveal .slides section {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100%;
+    box-sizing: border-box;
+    padding: 2vh 2vw;
+    text-align: left;
+}
+.reveal h1, .reveal h2, .reveal h3 { text-transform: none; letter-spacing: 0; line-height: 1.2; margin-bottom: 0.5em; }
+.reveal h1 { font-size: 2em; color: var(--secondary); text-align: center; }
+.reveal h2 { font-size: 1.5em; color: var(--accent); text-align: center; }
+.reveal h3 { font-size: 1.1em; color: var(--warm); text-align: center; }
+.reveal p, .reveal li { color: var(--ink); }
+.reveal em { color: var(--warm); font-style: normal; font-weight: 600; }
+.reveal strong { color: var(--secondary); font-weight: 700; }
+.reveal a { color: var(--secondary); }
+.reveal ul, .reveal ol { display: block; max-width: 900px; margin: 0.3em auto; padding-left: 1.2em; text-align: left; }
+.reveal li { margin-bottom: 0.4em; line-height: 1.4; }
+.reveal code { background: var(--code-bg); color: var(--code-fg); padding: 2px 7px; border-radius: 5px; font-size: 0.85em; font-family: 'Fira Code', monospace; }
+.reveal pre { box-shadow: none; width: 90%; max-width: 900px; margin: 0.5em auto; }
+.reveal pre code { background: #0b1020; color: #e5e7eb; padding: 1em; font-size: 0.7em; line-height: 1.4; border-radius: 8px; }
+.reveal .slide-body { width: 100%; max-width: 1050px; margin: 0 auto; }
+.reveal .subtitle { color: var(--muted); font-size: 0.9em; text-align: center; }
+.reveal .caption { font-size: 0.7em; color: var(--muted); font-style: italic; text-align: center; margin-top: 0.5em; }
+.reveal .center { text-align: center; }
+.reveal .big { font-size: 1.55em; font-weight: 700; color: var(--secondary); text-align: center; margin: 0.5em 0; }
+.reveal .prompt { background: linear-gradient(135deg, #1e293b, #334155); color: #e2e8f0; padding: 0.9em 3em 0.9em 1.2em; border-radius: 10px; font-family: 'Fira Code', monospace; font-size: 0.68em; line-height: 1.55; white-space: pre-wrap; border-left: 4px solid var(--warm); max-width: 950px; margin: 0.4em auto; position: relative; text-align: left; }
+.reveal .prompt::before { content: '🎮 Örnek Prompt'; display: block; font-size: 0.95em; color: #94a3b8; margin-bottom: 0.3em; letter-spacing: 0.05em; }
+.reveal .copy-btn { position: absolute; top: 0.5em; right: 0.5em; background: rgba(255,255,255,0.12); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.3); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.95em; font-weight: 600; font-family: inherit; }
+.reveal .copy-btn:hover { background: rgba(255,255,255,0.22); }
+.reveal .copy-btn.copied { background: #059669; border-color: #059669; }
+.reveal .note { background: #fef3c7; color: #78350f; padding: 0.7em 1em; border-left: 4px solid #d97706; border-radius: 8px; font-size: 0.82em; max-width: 900px; margin: 0.4em auto; text-align: left; }
+.reveal .tip { background: #d1fae5; color: #064e3b; padding: 0.7em 1em; border-left: 4px solid var(--accent); border-radius: 8px; font-size: 0.82em; max-width: 900px; margin: 0.4em auto; text-align: left; }
+.reveal .warn { background: #fee2e2; color: #7f1d1d; padding: 0.7em 1em; border-left: 4px solid #dc2626; border-radius: 8px; font-size: 0.82em; max-width: 900px; margin: 0.4em auto; text-align: left; }
+.reveal .purple { background: #ede9fe; color: #4c1d95; padding: 0.7em 1em; border-left: 4px solid var(--secondary); border-radius: 8px; font-size: 0.82em; max-width: 900px; margin: 0.4em auto; text-align: left; }
+[data-theme="dark"] .reveal .note { background: #3d2c07; color: #fde68a; border-left-color: #fbbf24; }
+[data-theme="dark"] .reveal .tip { background: #064e3b; color: #a7f3d0; border-left-color: #34d399; }
+[data-theme="dark"] .reveal .warn { background: #3b1212; color: #fca5a5; border-left-color: #f87171; }
+[data-theme="dark"] .reveal .purple { background: #3b2766; color: #ddd6fe; border-left-color: #a78bfa; }
+.reveal table { font-size: 0.7em; border-collapse: collapse; max-width: 1000px; width: 100%; margin: 0.5em auto; }
+.reveal th, .reveal td { padding: 0.4em 0.7em; border: 1px solid var(--border); text-align: left; color: var(--ink); }
+.reveal th { background: var(--th-bg); font-weight: 700; color: var(--ink); }
+.reveal tr:nth-child(even) td { background: var(--surface); }
+.reveal img.centered { display: block; max-height: 55vh; max-width: 80%; margin: 0.5em auto; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+.reveal .mermaid { max-width: 1000px; margin: 0.4em auto; text-align: center; }
+.reveal .section-tag { display: inline-block; background: var(--secondary); color: white; padding: 0.2em 0.9em; border-radius: 999px; font-size: 0.65em; font-weight: 700; margin-bottom: 0.8em; letter-spacing: 0.05em; }
+[data-theme="dark"] .reveal .section-tag { color: #0b1020; }
+.reveal .disc-banner { background: linear-gradient(135deg, #059669 0%, #7c3aed 50%, #ea580c 100%); color: white; padding: 0.5em 0.8em; border-radius: 10px; text-align: center; max-width: 1000px; margin: 0 auto 0.5em; font-size: 0.75em; box-shadow: 0 3px 10px rgba(124,58,237,0.25); }
+.reveal .disc-banner .emoji { font-size: 1.6em; line-height: 1; }
+.reveal .disc-banner .title { font-weight: 800; font-size: 1.05em; }
+.reveal .disc-banner .subtitle { font-size: 0.82em; opacity: 0.92; }
+.reveal .disc-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5em; max-width: 1100px; margin: 0.3em auto; font-size: 0.65em; }
+.reveal .disc-item { flex: 1 1 210px; max-width: 240px; background: var(--surface); border: 1.5px solid var(--border); border-top-width: 3.5px; border-radius: 8px; padding: 0.5em 0.7em; text-align: left; }
+.reveal .disc-item strong { display: block; margin-bottom: 0.2em; color: var(--accent); }
+.reveal .disc-item ul { margin: 0; padding-left: 1em; font-size: 0.92em; }
+.reveal .disc-item li { margin-bottom: 0.1em; color: var(--ink-soft); }
+.reveal .disc-item.i-prog { border-top-color: #7c3aed; } .reveal .disc-item.i-prog strong { color: #7c3aed; }
+.reveal .disc-item.i-art { border-top-color: #ea580c; } .reveal .disc-item.i-art strong { color: #ea580c; }
+.reveal .disc-item.i-sound { border-top-color: #0ea5e9; } .reveal .disc-item.i-sound strong { color: #0ea5e9; }
+.reveal .disc-item.i-design { border-top-color: #059669; } .reveal .disc-item.i-design strong { color: #059669; }
+.reveal .disc-item.i-psych { border-top-color: #d97706; } .reveal .disc-item.i-psych strong { color: #d97706; }
+.reveal .disc-item.i-math { border-top-color: #dc2626; } .reveal .disc-item.i-math strong { color: #dc2626; }
+.reveal .disc-item.i-product { border-top-color: #0891b2; } .reveal .disc-item.i-product strong { color: #0891b2; }
+.reveal .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em; max-width: 1000px; margin: 0.4em auto; text-align: left; }
+.theme-toggle { position: fixed; top: 1rem; right: 1rem; z-index: 999; background: rgba(124,58,237,0.85); color: white; border: none; padding: 0.45rem 0.9rem; border-radius: 999px; cursor: pointer; font-size: 0.8rem; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-family: inherit; }
+.theme-toggle:hover { background: rgba(124,58,237,1); transform: scale(1.05); }
+[data-theme="dark"] .theme-toggle { background: rgba(167,139,250,0.85); color: #0b1020; }
+.reveal .progress { color: var(--secondary); }
+.reveal .slide-number { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 0.25em 0.5em; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle">🌙 Koyu</button>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ========== 1. GİRİŞ ========== -->
+<section><div class="slide-body center">
+    <h1>🎮 Vibe Coding ile Oyun Geliştirme</h1>
+    <p class="subtitle">Fikirden yayına — AI araçlarıyla konuşarak oyun yapma rehberi</p>
+    <p style="margin-top:1.5em;font-size:0.75em;" class="subtitle">Anadolu Üniversitesi — Yapay Zeka Akademisi</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>📑 Bugün Ne Göreceğiz?</h2>
+    <ul>
+        <li>Vibe coding felsefesi · neden oyun?</li>
+        <li>AI araçları · IDE'ler · CLI ajanları</li>
+        <li>Web, Python, C/C++, Godot, Unity…</li>
+        <li>Prompt örnekleri · oyun tasarımı · psikoloji</li>
+        <li>LLM'in sınırları · pratik stratejiler</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 1</span>
+    <h1>Vibe Coding Nedir?</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🧠 Kısa Tanım</h2>
+    <p class="big">Kod yazmak değil, niyeti anlatmak.</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Daha uzun tanım</h3>
+    <ul>
+        <li>AI'a doğal dilde problemi anlatırsınız</li>
+        <li>AI kodu üretir, çalıştırır, gösterir</li>
+        <li>Siz oynayıp yön verirsiniz</li>
+        <li>Odak <em>mantıkta</em> ve <em>hissiyatta</em></li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🎯 Neden Oyun?</h3>
+    <ul>
+        <li>Geri bildirim <em>anında</em> görülür</li>
+        <li>Her şey ekranda olur — mistik değil</li>
+        <li>Fikir → prototip saatler yeter</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🎯 Neden Oyun? (devam)</h3>
+    <ul>
+        <li>Yaratıcılık sınırsız — tür kombinasyonu</li>
+        <li>Birden çok disiplin aynı anda</li>
+        <li>Motivasyon yüksek — "bitince oynanıyor"</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>⚠️ Gerçekçi Beklenti</h3>
+    <p class="warn">"AI her şeyi halleder" <strong>yanlış</strong>.</p>
+    <ul>
+        <li>Fizik, çarpışma, denge hâlâ net prompt ister</li>
+        <li>Performans ayrı bir iş</li>
+        <li>Küçük parça → test → üstüne ekleme</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🌐 Web ile Bağlantı</h3>
+    <ul>
+        <li>Geçen hafta web tabanlı vibe coding yaptık</li>
+        <li>Oyun, onun doğal bir uzantısı</li>
+        <li>Kütüphane, araç, iş akışı — çoğu aynı</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🧭 Oyun Geliştirme Hangi Alanlara Dokunur?</h3>
+    <div class="disc-banner">
+        <div class="emoji">🎮</div>
+        <div class="title">Oyun Geliştirme</div>
+        <div class="subtitle">Birden çok disiplinin aynı anda orkestrasyonu</div>
+    </div>
+    <div class="disc-grid">
+        <div class="disc-item i-prog"><strong>💻 Programlama</strong><ul><li>Oyun Döngüsü</li><li>Çarpışma/Fizik</li><li>AI · Multiplayer</li></ul></div>
+        <div class="disc-item i-art"><strong>🎨 Sanat</strong><ul><li>2D / 3D</li><li>Animasyon</li><li>UI/UX · Palet</li></ul></div>
+        <div class="disc-item i-sound"><strong>🎵 Ses</strong><ul><li>SFX · Müzik</li><li>Ambiyans</li></ul></div>
+        <div class="disc-item i-design"><strong>🎯 Tasarım</strong><ul><li>Mekanik · Seviye</li><li>Denge · Hikaye</li></ul></div>
+        <div class="disc-item i-psych"><strong>🧠 Psikoloji</strong><ul><li>Flow · Duygu</li><li>Motivasyon</li></ul></div>
+        <div class="disc-item i-math"><strong>➕ Matematik</strong><ul><li>Vektör · Olasılık</li><li>Prosedürel Üretim</li></ul></div>
+        <div class="disc-item i-product"><strong>📦 Ürün</strong><ul><li>Dağıtım · Topluluk</li><li>Lokalizasyon</li></ul></div>
+    </div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🔁 Vibe Coding Akışı</h3>
+    <div class="mermaid">
+flowchart TB
+    A([🎯 Fikir]) --> B[📝 Prompt]
+    B --> C[🤖 AI Kod Üretir]
+    C --> D[▶️ Çalıştır & Oyna]
+    D --> E{Oyun beklediğin<br/>gibi çalışıyor mu?}
+    E -- Hayır --> F[🔧 Yeni Prompt]
+    F --> C
+    E -- Evet --> G[✨ Juice & Denge]
+    G --> H[🧪 Playtest]
+    H --> I{Eğleniyor mu?}
+    I -- Hayır --> B
+    I -- Evet --> J([🚀 Yayınla])
+    </div>
+</div></section>
+
+<!-- ========== 2. ARAÇLAR ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 2</span>
+    <h1>Araçlar · IDE · Platform</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>Üç Ana Grup</h2>
+    <ul>
+        <li><strong>Grup 1:</strong> Yerel IDE / CLI ajanları</li>
+        <li><strong>Grup 2:</strong> AI destekli web platformu</li>
+        <li><strong>Grup 3:</strong> AI'sız bulut editörleri</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>💻 Grup 1 — IDE (1/2)</h3>
+    <table>
+        <tr><th>Araç</th><th>Güçlü Yanı</th></tr>
+        <tr><td><strong>Cursor</strong></td><td>Agent modu, bağlam anlama</td></tr>
+        <tr><td><strong>Windsurf</strong></td><td>Cascade agent modu</td></tr>
+        <tr><td><strong>Google Antigravity</strong></td><td>Gemini entegre, tarayıcı kontrolü</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>💻 Grup 1 — IDE (2/2)</h3>
+    <table>
+        <tr><th>Araç</th><th>Güçlü Yanı</th></tr>
+        <tr><td><strong>VS Code + Copilot</strong></td><td>Geniş ekosistem, en yaygın</td></tr>
+        <tr><td><strong>Zed</strong></td><td>Hızlı, native</td></tr>
+        <tr><td><strong>JetBrains AI</strong></td><td>Rider, PyCharm</td></tr>
+        <tr><td>Cline · Continue · Augment · Amazon Q</td><td>Alternatifler</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>⌨️ Grup 1 — CLI Ajanları</h3>
+    <table>
+        <tr><th>Araç</th><th>Özellik</th></tr>
+        <tr><td><strong>Claude Code</strong></td><td>Anthropic resmi, agent döngüsü</td></tr>
+        <tr><td><strong>OpenAI Codex CLI</strong></td><td>Terminal ajanı</td></tr>
+        <tr><td><strong>Aider</strong></td><td>Git dostu, açık kaynak</td></tr>
+        <tr><td>Gemini CLI · Copilot CLI</td><td>Terminal + git iş akışı</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>CLI vs IDE?</h3>
+    <ul>
+        <li>IDE → görsel, anlık görme</li>
+        <li>CLI → tekrar eden iş, otomasyon</li>
+        <li>İkisini birlikte kullanmak en verimli</li>
+    </ul>
+    <p class="tip">Örnek: <strong>Cursor + Claude Code</strong> kombinasyonu</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🧠 Grup 2 — AI Destekli Web</h3>
+    <table>
+        <tr><th>Platform</th><th>Ne Yapar</th></tr>
+        <tr><td><strong>Bolt.new</strong></td><td>Prompt → uygulama (StackBlitz)</td></tr>
+        <tr><td><strong>Lovable</strong></td><td>Full-stack + Supabase</td></tr>
+        <tr><td><strong>v0.dev</strong></td><td>UI odaklı (Vercel)</td></tr>
+        <tr><td><strong>Replit + Agent</strong></td><td>Python dahil destekli</td></tr>
+        <tr><td>Claude Artifact · ChatGPT Canvas</td><td>Sohbet içi önizleme</td></tr>
+        <tr><td><strong>Rosebud AI</strong></td><td>Oyuna özel, Phaser tabanlı</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🛠️ Grup 3 — AI'sız Bulut Editörleri</h3>
+    <ul>
+        <li>CodeSandbox · StackBlitz</li>
+        <li>p5.js Web Editor</li>
+        <li>CodePen · Glitch · JSFiddle · PlayCode</li>
+    </ul>
+    <p class="caption">Kodu siz yazar, AI ayrı bir araçtan alırsınız</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🎯 Hangisini Seçmeli?</h3>
+    <table>
+        <tr><th>Durum</th><th>Öneri</th></tr>
+        <tr><td>Sıfırdan başla</td><td><strong>Bolt.new</strong> / <strong>Lovable</strong></td></tr>
+        <tr><td>Kod öğreniyorum</td><td><strong>VS Code + Copilot</strong></td></tr>
+        <tr><td>Büyük proje</td><td><strong>Cursor + Claude Code</strong></td></tr>
+        <tr><td>Oyun özel</td><td><strong>Rosebud</strong>, Replit</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>💡 Ortak Kural</h3>
+    <p class="purple">Araç seçimi önemli ama <em>prompt disiplini</em> çok daha önemli.<br>Araç aracıdır, sonuç sizin zihin netliğinizdedir.</p>
+</div></section>
+
+<!-- ========== 3. KÜTÜPHANELER ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 3</span>
+    <h1>📚 Kütüphaneler</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🌐 JavaScript — Neden Öne Çıkıyor?</h2>
+    <ul>
+        <li>Tarayıcıda çalışır — yüklemeye gerek yok</li>
+        <li>Link ile paylaşılır</li>
+        <li>AI'ın en iyi bildiği diller arasında</li>
+        <li>Geniş topluluk, bol örnek</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🌐 JavaScript Ekosistemi</h3>
+    <table>
+        <tr><th>Kütüphane</th><th>Kullanım</th></tr>
+        <tr><td><strong>p5.js</strong> + p5.play</td><td>Öğrenme dostu, eğitim</td></tr>
+        <tr><td><strong>q5.js</strong> + q5.play</td><td>Hızlı p5 alternatifi</td></tr>
+        <tr><td><strong>Phaser 3</strong></td><td>Ciddi 2D oyunlar</td></tr>
+        <tr><td><strong>Kaplay</strong> (Kaboom)</td><td>Mini oyun / jam</td></tr>
+        <tr><td>PixiJS</td><td>Yüksek performans 2D</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🌐 3D JavaScript</h3>
+    <ul>
+        <li><strong>Three.js</strong> — en yaygın, zengin dokümantasyon</li>
+        <li><strong>Babylon.js</strong> — Microsoft, oyun-odaklı</li>
+        <li><strong>PlayCanvas</strong> — Unity benzeri editör + WebGL</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>⚛️ JavaScript Fizik Motorları</h3>
+    <table>
+        <tr><th>Motor</th><th>Kullanım</th></tr>
+        <tr><td><strong>Matter.js</strong></td><td>2D, en popüler</td></tr>
+        <tr><td><strong>Planck.js</strong></td><td>Box2D port</td></tr>
+        <tr><td><strong>Rapier</strong></td><td>Modern, Rust/wasm</td></tr>
+        <tr><td><strong>Cannon-es</strong></td><td>3D fizik</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🧱 Kütüphanesiz: Canvas / SVG / HTML</h3>
+    <ul>
+        <li><strong>Canvas API</strong> — tek dosya, sıfır bağımlılık</li>
+        <li><strong>SVG + DOM</strong> — kart oyunları, strateji</li>
+        <li><strong>Sadece HTML/CSS</strong> — Tic-Tac-Toe yeter</li>
+    </ul>
+    <div class="prompt">Sadece HTML/CSS ile Tic-Tac-Toe yap. Checkbox hack'i ile. JS kullanma.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🐍 Python ile Oyun</h2>
+    <ul>
+        <li>Kurulum gerekir: Python + pip</li>
+        <li>Dil çok sade, öğrenmesi kolay</li>
+        <li>Tarayıcıda çalışmaz (Pyodide hariç)</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Python Kütüphaneleri</h3>
+    <table>
+        <tr><th>Kütüphane</th><th>Özellik</th></tr>
+        <tr><td><strong>Pygame</strong></td><td>Klasik, en yaygın</td></tr>
+        <tr><td><strong>Pyxel</strong></td><td>Retro 8-bit estetik</td></tr>
+        <tr><td><strong>Arcade</strong></td><td>Modern 2D API</td></tr>
+        <tr><td>Turtle</td><td>Eğitim için</td></tr>
+        <tr><td>Ursina · Panda3D</td><td>3D</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🦀 Diğer Diller — Neden?</h2>
+    <ul>
+        <li>Performans (C, C++, Rust)</li>
+        <li>Sektör standardı (C# / Unity)</li>
+        <li>Mobil native (Java/Kotlin)</li>
+        <li>Deneyim çeşitliliği</li>
+    </ul>
+    <p class="note">Kurulum gerekir: her dilin compiler/runtime'ı</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Dil × Araç Tablosu</h3>
+    <table>
+        <tr><th>Dil</th><th>Kütüphane / Motor</th><th>Tipik</th></tr>
+        <tr><td>C / C++</td><td>Raylib, SDL2, SFML</td><td>Native, performans</td></tr>
+        <tr><td>Lua</td><td>Love2D, Defold</td><td>Mini/indie</td></tr>
+        <tr><td>Rust</td><td>Bevy, Macroquad</td><td>Modern ECS</td></tr>
+        <tr><td>C#</td><td>MonoGame, Unity</td><td>Sektör</td></tr>
+        <tr><td>Java/Kotlin</td><td>libGDX, KorGE</td><td>Mobil</td></tr>
+        <tr><td>Go</td><td>Ebitengine</td><td>2D</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>💜 Love2D Notu</h3>
+    <ul>
+        <li>Lua dilini kullanır</li>
+        <li>Ücretsiz, öğrenmesi kolay</li>
+    </ul>
+    <p class="warn">Kurulum gerekir: love.exe (~5 MB)</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>⚙️ Oyun Motorları</h2>
+    <p>Kütüphaneden farkı: editör + asset pipeline + workflow</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Motor Karşılaştırması</h3>
+    <table>
+        <tr><th>Motor</th><th>Kurulum</th><th>Dil</th><th>Vibe Coder</th></tr>
+        <tr><td><strong>Godot</strong></td><td>~100 MB</td><td>GDScript</td><td>✅ En iyi</td></tr>
+        <tr><td>Unity</td><td>~10 GB</td><td>C#</td><td>⚠️ Orta</td></tr>
+        <tr><td>Unreal</td><td>~50 GB</td><td>C++ / BP</td><td>❌ Ağır</td></tr>
+        <tr><td>GDevelop</td><td>~80 MB</td><td>Yok</td><td>✅ Kod bilmeyene</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>AI + Motor Gerçeği</h3>
+    <table>
+        <tr><th>Motor</th><th>Kod AI</th><th>Editör AI</th></tr>
+        <tr><td>Godot</td><td>✅ Çok iyi</td><td>⚠️ Sınırlı</td></tr>
+        <tr><td>Unity</td><td>✅ İyi</td><td>❌ Yok</td></tr>
+        <tr><td>Unreal</td><td>⚠️ Zor</td><td>❌ Yok</td></tr>
+    </table>
+    <p class="tip">Motora girecekseniz: <strong>Godot</strong> — vibe coder dostu.</p>
+</div></section>
+
+<!-- ========== 4. PROMPT ÖRNEKLERİ ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 4</span>
+    <h1>💬 Prompt Örnekleri</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>İyi Prompt'un Özellikleri</h2>
+    <ul>
+        <li>Somut: tuş/sayı/boyut belli</li>
+        <li>Kısıt net: "tek HTML", "JS kullanma"</li>
+        <li>Hissi anlat: "retro", "akıcı"</li>
+        <li>Tek bir şey iste, üstüne ekle</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🏓 Pong</h3>
+    <div class="prompt">p5.js ile klasik Pong yap. Sol paddle W/S ile, sağ basit AI. Top her çarpmada %5 hızlansın. Skor 11'e ulaşan kazanır. Tek HTML dosyası olsun.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🐍 Snake</h3>
+    <div class="prompt">Canvas API ile Snake. 20x20 grid, ok tuşları. Yılan elma yiyince 1 birim büyür. Duvara/kendine çarpınca game over. Yüksek skor localStorage'a yazılsın.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🧱 Tetris</h3>
+    <div class="prompt">Phaser 3 ile Tetris. 10x20 grid, 7 standart tetromino (I, O, T, L, J, S, Z). Next-piece önizleme. Satır tamamlanınca hafif parçacık patlaması.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🚀 Space Shooter</h3>
+    <div class="prompt">Kaplay ile dikey shoot'em up. Gemi aşağıda, düşmanlar yukarıdan. 3 silah seviyesi (pickup ile yükselsin). Boss her 1000 puanda bir gelsin.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🧩 2048</h3>
+    <div class="prompt">Sadece HTML/CSS/JS ile 2048 oyunu. 4x4 grid, ok tuşları, kayma animasyonu 150ms. 2048'e ulaşınca tebrik ekranı.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🎯 Doodle Jump</h3>
+    <div class="prompt">p5.js ile dikey platform zıplama. Karakter sürekli zıplıyor, sol/sağ ile yönlendir. Kamera yukarı kayıyor, düşerse oyun biter. Platformlar rastgele üretilsin, bazıları kırılgan.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🧟 Tower Defense (Mini)</h3>
+    <div class="prompt">Phaser 3 ile mini tower defense. Yol yukarıdan aşağıya S şeklinde. 3 tip kule (ok, büyü, yavaşlatma), 5 dalga düşman. Yolu tıklayarak kule koy.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🎲 Deck Building (Basit)</h3>
+    <div class="prompt">HTML + JS ile basit deck-building. 10 kartlık deste, tur başı 3 kart çek, 3 enerji var. Her kart bir eylem (vur 3, kalkan 2, çek 1). Düşman sırayla attack eder.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🎨 Akademik: Şehirler</h3>
+    <div class="prompt">Türkiye haritasını SVG olarak kullan. Bir şehrin 3 özelliği yazılacak (nehir, nüfus, iklim). Oyuncu haritadan doğru şehri tıkladığında +1 skor. 10 soru, sonunda başarı yüzdesi.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🔤 Akademik: Kelime Eşleme</h3>
+    <div class="prompt">İngilizce-Türkçe kelime hafıza oyunu. 5x4 grid = 10 çift. Kart çevir, 2 kart açıksa eşleştir. Yanlışta geri kapan. 90 saniye süre. Bitiş ekranında doğruluk oranı.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>➕ Akademik: 4 İşlem</h3>
+    <div class="prompt">4 işlem öğretme oyunu. Ekranda soru (12 + 5 gibi), 4 şıklı cevap. Doğruda parçacık, yanlışta hafif shake. Zorluk aşamalı: +, -, ×, ÷. Her doğru 10 puan.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🧠 Akademik: Bellek Matrisi</h3>
+    <div class="prompt">6x6 grid. Rastgele 8 hücre 2 saniye yeşil yanar. Sonra oyuncu hatırlayıp tıklayarak bulur. Her turda +1 hücre. 3 hata hakkı.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>💡 İlgi Çekici: Gravity Switch</h3>
+    <div class="prompt">Platform oyunu ama space tuşu yer çekimini tersine çeviriyor. Karakter tavana düşüyor, oradan ileri gidiyor. Engeller ona göre yerleştirilecek.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>💡 İlgi Çekici: Ritim</h3>
+    <div class="prompt">Tek tuşlu ritim oyunu. Bir müzik çal (chiptune), vuruşlara denk gelen anlarda space bas. Zamanlama Perfect/Good/Miss olarak skorlansın.</div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>💡 İlgi Çekici: Tek Pikselli</h3>
+    <div class="prompt">Tüm oyun tek karakter (1 piksel). Labirentte hedefi bul. Trick: ortam "duyarak" (ses yüksekliği/tonu) yön belli ediyor, görsel minimal.</div>
+</div></section>
+
+<!-- ========== 5. OYUN TASARIMI ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 5</span>
+    <h1>🎨 Oyun Tasarımı Temelleri</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🔄 Game Loop</h2>
+    <div class="mermaid">
+flowchart LR
+    I[⌨️ Input] --> U[⚙️ Update]
+    U --> R[🎨 Render]
+    R -->|~16 ms| I
+    </div>
+    <p class="caption">60 FPS = her döngü ≤ 16 ms</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>⚖️ Oyun Dengesi</h3>
+    <ul>
+        <li>Zorluk eğrisi kademeli</li>
+        <li>Risk/Ödül: cesur hamle büyük ödül</li>
+        <li>İlerleme hissi her oturumda</li>
+        <li>Adalet: rastgele ölüm yok</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>📈 Zorluk Eğrisi</h3>
+    <ul>
+        <li>Onboarding (çok kolay)</li>
+        <li>İlk zafer (motivasyon)</li>
+        <li>Plato (nefes alma)</li>
+        <li>Boss (zirve)</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🍹 Juice — Ne Demek?</h2>
+    <p class="big">Mekaniği değiştirmeyen ama<br>oyunu <em>diri</em> hissettiren küçük detaylar.</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Juice Elemanları</h3>
+    <div class="two-col">
+        <ul>
+            <li>🎆 Partikül (patlama, toz)</li>
+            <li>📳 Screen shake</li>
+            <li>🎵 Ses (her aksiyona)</li>
+            <li>⏱️ Hitstop (~50 ms)</li>
+        </ul>
+        <ul>
+            <li>↕️ Squash & stretch</li>
+            <li>✨ Glow / flash</li>
+            <li>🔢 Animasyonlu sayılar</li>
+            <li>📳 Controller rumble</li>
+        </ul>
+    </div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>📖 Onboarding</h3>
+    <ul>
+        <li>İlk 30 saniyede oyuncu <strong>anlamalı</strong></li>
+        <li>Tutorial yerine yaparak öğren (Mario 1-1)</li>
+        <li>Yeni özellikler tek tek</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🎨 Hikaye & Tema</h3>
+    <ul>
+        <li>Tema mekaniği güçlendirir</li>
+        <li>Renk paleti kritik — coolors.co, lospec.com</li>
+        <li>Müzik temayı ikiye katlar</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body center">
+    <h2>🎯 Oyun Türleri</h2>
+    <p class="subtitle">Tür sözlüğü · AI'a tanıdık gelen isimler</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Platformer & Metroidvania</h3>
+    <ul>
+        <li>Platformer: zıplama, fizik (Super Mario, Celeste)</li>
+        <li>Metroidvania: açık dünya + kilit/anahtar</li>
+        <li>Örnek: Hollow Knight, Metroid Dread</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Puzzle</h3>
+    <ul>
+        <li>Tek bir kural üzerine derinlik</li>
+        <li>"Aha!" anı tasarımı</li>
+        <li>Örnek: Portal, Baba Is You, The Witness</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Shooter</h3>
+    <table>
+        <tr><th>Alt Tür</th><th>Örnek</th></tr>
+        <tr><td>FPS</td><td>CS, Halo, DOOM</td></tr>
+        <tr><td>TPS</td><td>Gears of War</td></tr>
+        <tr><td>Bullet Hell</td><td>Touhou, Ikaruga</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Strateji</h3>
+    <table>
+        <tr><th>Alt Tür</th><th>Örnek</th></tr>
+        <tr><td>RTS</td><td>StarCraft, AoE</td></tr>
+        <tr><td>TBS</td><td>Civilization, XCOM</td></tr>
+        <tr><td>4X</td><td>Stellaris, Endless Space</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>RPG & Roguelike</h3>
+    <ul>
+        <li>RPG: karakter gelişimi (Zelda, Witcher)</li>
+        <li>Roguelike: ölünce sıfırdan (Hades, Slay the Spire)</li>
+        <li>Roguelite: bazı kalıcı ilerlemeler</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Diğer Ana Türler</h3>
+    <div class="two-col">
+        <ul>
+            <li>Survival (Don't Starve)</li>
+            <li>Sandbox (Minecraft)</li>
+            <li>Sim (The Sims)</li>
+            <li>Idle (Cookie Clicker)</li>
+        </ul>
+        <ul>
+            <li>Deck-building (StS)</li>
+            <li>Rhythm (Beat Saber)</li>
+            <li>Racing (Mario Kart)</li>
+            <li>Fighting (Street Fighter)</li>
+        </ul>
+    </div>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>💡 Tür Kombinasyonu</h3>
+    <p class="purple">AI'a en güçlü istek:<br><em>"X benzeri ama Y'li"</em></p>
+    <ul>
+        <li>"Tetris + deck-building"</li>
+        <li>"Sokoban + bomba"</li>
+        <li>"Ritim + roguelike"</li>
+    </ul>
+</div></section>
+
+<!-- ========== 6. PSİKOLOJİ ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 6</span>
+    <h1>🧠 Oyuncu Psikolojisi</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>Neden Önemli?</h2>
+    <ul>
+        <li>Mekanik ≠ hissedilen şey</li>
+        <li>"Oyuncuda X uyansın" demek için modeller lazım</li>
+        <li>AI'a daha net prompt için gerekli</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🎢 Flow (Akış)</h2>
+    <img src="flow_theory.png" alt="Flow theory diyagramı" class="centered">
+    <p class="caption">Csíkszentmihályi — yetenek ≈ zorluk olduğunda akışa girilir</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Flow Pratiği</h3>
+    <ul>
+        <li>Dinamik zorluk ayarı (DDA)</li>
+        <li>Resident Evil 4, Left 4 Dead "AI Director"</li>
+        <li>Vibe coder: testte oyuncuyu izle, AI'a "zorluk buradan sonra yükselsin" de</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🎯 Bartle Taksonomisi</h2>
+    <table>
+        <tr><th>Tip</th><th>Motivasyon</th></tr>
+        <tr><td>♠️ Achievers</td><td>Skor, başarım, %100</td></tr>
+        <tr><td>♦️ Explorers</td><td>Harita, lore, easter egg</td></tr>
+        <tr><td>♥️ Socializers</td><td>Chat, lonca</td></tr>
+        <tr><td>♣️ Killers</td><td>PvP, sıralama</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Quantic Foundry</h3>
+    <ul>
+        <li>Bartle'ın modern uzantısı</li>
+        <li>12 motivasyon faktörü</li>
+        <li>Oyununuzu profiline göre konumlandırın</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>💎 Self-Determination Theory</h2>
+    <table>
+        <tr><th>İhtiyaç</th><th>Oyunda Karşılığı</th></tr>
+        <tr><td>Yetkinlik</td><td>Zorluk eğrisi + ödül</td></tr>
+        <tr><td>Özerklik</td><td>Açık dünya, yan görev</td></tr>
+        <tr><td>Bağ</td><td>NPC, multiplayer</td></tr>
+    </table>
+    <p class="tip">Üçü beslenirse oyuncu geri döner.</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🎲 İçsel vs Dışsal Ödül</h2>
+    <ul>
+        <li>İçsel: oynamanın kendisi keyifli</li>
+        <li>Dışsal: skor, rozet, XP</li>
+        <li>Tehlike: aşırı dışsal, içseli öldürür</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>💔 Duygusal Tasarım</h3>
+    <table>
+        <tr><th>Duygu</th><th>Araç</th><th>Örnek</th></tr>
+        <tr><td>Gerilim</td><td>Kıt kaynak, ses</td><td>Resident Evil</td></tr>
+        <tr><td>Hüzün</td><td>Yavaş, minör müzik</td><td>Journey, Gris</td></tr>
+        <tr><td>Gurur</td><td>Adil zorluk + ödül</td><td>Dark Souls</td></tr>
+        <tr><td>Merak</td><td>Açık dünya, lore</td><td>Outer Wilds</td></tr>
+        <tr><td>Suçluluk</td><td>Geri alınmaz seçim</td><td>Papers Please</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🔁 Compulsion Loops</h2>
+    <ul>
+        <li>Skinner kutusu — değişken ödül</li>
+        <li>Loot box, gacha, daily reward</li>
+        <li>Güçlü ama <em>etik sınır</em> var</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🎮 MDA Çerçevesi</h2>
+    <div class="mermaid">
+flowchart LR
+    M[Mechanics<br/>kurallar] --> D[Dynamics<br/>davranış]
+    D --> A[Aesthetics<br/>duygu]
+    </div>
+    <p class="caption">Tasarımcı M→D→A; oyuncu A→D→M yönünde deneyimler</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>8 Aesthetics</h3>
+    <div class="two-col">
+        <ul>
+            <li>Sensation</li>
+            <li>Fantasy</li>
+            <li>Narrative</li>
+            <li>Challenge</li>
+        </ul>
+        <ul>
+            <li>Fellowship</li>
+            <li>Discovery</li>
+            <li>Expression</li>
+            <li>Submission</li>
+        </ul>
+    </div>
+</div></section>
+
+<!-- ========== 7. GÖRÜNMEYEN KATMANLAR ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 7</span>
+    <h1>🧱 Görünmeyen Katmanlar</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>Ne Anlıyoruz?</h2>
+    <ul>
+        <li>Save/Load</li>
+        <li>UX / Menü / Ayarlar</li>
+        <li>Erişilebilirlik</li>
+        <li>Lokalizasyon</li>
+        <li>Playtest · Multiplayer · Etik</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>💾 Save/Load</h3>
+    <ul>
+        <li><code>localStorage</code> (web)</li>
+        <li>JSON + <code>saveVersion</code></li>
+        <li>Otomatik + checkpoint kayıt</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>💾 Save — Dikkat</h3>
+    <ul>
+        <li>Format değişirse migration kodu</li>
+        <li>Cheat riski: client'a güvenme</li>
+        <li>Bulut kayıt: Supabase / Firebase</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🎛️ Ayarlar Menüsü</h3>
+    <ul>
+        <li>Ses: ana · müzik · SFX</li>
+        <li>Görsel: çözünürlük, parlaklık</li>
+        <li>Kontrol: tuş yeniden eşleme</li>
+        <li>Erişilebilirlik · Dil</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>♿ Erişilebilirlik</h3>
+    <table>
+        <tr><th>Alan</th><th>Örnek</th></tr>
+        <tr><td>Renk</td><td>Şekil/desen de ekle</td></tr>
+        <tr><td>Kontrol</td><td>Tuş yeniden eşleme</td></tr>
+        <tr><td>Hız</td><td>%50/75/100 modları</td></tr>
+        <tr><td>Font</td><td>OpenDyslexic opsiyon</td></tr>
+        <tr><td>Titreme</td><td>Opsiyonel kapat</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🌍 Lokalizasyon — Temel Kural</h3>
+    <p class="warn">Metin ASLA koda gömülmez.</p>
+    <ul>
+        <li><code>tr.json</code>, <code>en.json</code></li>
+        <li><code>menu.start</code> gibi anahtarlar</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🌍 Lokalizasyon — Karmaşıklıklar</h3>
+    <ul>
+        <li>Çoğul: "1 item / 2 items"</li>
+        <li>RTL (Arapça, İbranice)</li>
+        <li>CJK fontları</li>
+        <li>Karakter uzunluk farkları</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🌍 Lokalizasyon — Araçlar</h3>
+    <ul>
+        <li><strong>i18next</strong> (web)</li>
+        <li>FormatJS</li>
+        <li>Unity Localization Package</li>
+        <li>Godot CSV/PO</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🧪 Playtesting</h2>
+    <ul>
+        <li>Tasarımcı göremediği şeyler</li>
+        <li>Her büyük özellikten sonra test</li>
+        <li>Boş zihinli oyuncu en değerli</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Playtest — Nasıl?</h3>
+    <ul>
+        <li>Konuşmadan izle</li>
+        <li>Sesli düşünme iste</li>
+        <li>5 sorulu basit form</li>
+        <li>Nereye tıkladı telemetrisi</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🌐 Multiplayer Seviyeleri</h2>
+    <table>
+        <tr><th>Tip</th><th>Zorluk</th><th>Örnek</th></tr>
+        <tr><td>Asenkron</td><td>Kolay</td><td>Skor tablosu</td></tr>
+        <tr><td>Local</td><td>Kolay</td><td>Pong tek klavye</td></tr>
+        <tr><td>Realtime</td><td>Zor</td><td>FPS, MOBA</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Multiplayer Altyapıları</h3>
+    <ul>
+        <li><strong>Socket.io</strong></li>
+        <li><strong>Colyseus</strong></li>
+        <li><strong>Playroom Kit</strong> — vibe coder dostu</li>
+        <li>Supabase Realtime · Nakama</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>📊 Telemetri</h2>
+    <ul>
+        <li>Seviye tamamlama oranı</li>
+        <li>Ölüm noktaları heatmap'i</li>
+        <li>Drop-off noktaları</li>
+    </ul>
+    <p class="note">Opt-out şart, KVKK/GDPR uyumu</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>⚖️ Etik Tasarım</h2>
+    <ul>
+        <li>Loot box / gacha</li>
+        <li>Pay-to-win</li>
+        <li>FOMO ("24 saat")</li>
+        <li>Doom scrolling</li>
+    </ul>
+    <p class="warn">Kendinize sorun: <em>"Keyif mi, bağımlılık mı?"</em></p>
+</div></section>
+
+<!-- ========== 8. ASSETS ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 8</span>
+    <h1>🎨 Asset'ler — Görsel & Ses</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🎨 Hazır 2D Kaynakları</h3>
+    <ul>
+        <li><strong>Kenney.nl</strong> — CC0, dev arşiv</li>
+        <li><strong>OpenGameArt</strong></li>
+        <li><strong>itch.io Assets</strong></li>
+        <li>Pixel Frog, Craftpix, Game-Icons</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🎨 3D Kaynakları</h3>
+    <ul>
+        <li>Poly Pizza</li>
+        <li>Sketchfab (CC filtre)</li>
+        <li>Quaternius · Kay Lousberg</li>
+        <li>ambientCG (textures)</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🤖 AI Görsel Üretimi</h2>
+    <table>
+        <tr><th>Araç</th><th>Öne Çıkan</th></tr>
+        <tr><td>Midjourney</td><td>En estetik</td></tr>
+        <tr><td>DALL-E 3</td><td>ChatGPT içinde</td></tr>
+        <tr><td>Leonardo.AI</td><td>Oyuna yakın</td></tr>
+        <tr><td>Scenario.gg</td><td>Tutarlılık</td></tr>
+        <tr><td>PixelLab</td><td>Pixel art</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🤖 AI Görsel İpuçları</h3>
+    <ul>
+        <li>Stil referansı ver (sanatçı, oyun adı)</li>
+        <li>Palet belirle ("5 renk: #...")</li>
+        <li>Prop set üret: "aynı stil, 5 obje"</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🎵 Ses & Müzik</h2>
+    <table>
+        <tr><th>Kategori</th><th>Kaynak</th></tr>
+        <tr><td>CC ses</td><td>Freesound, Incompetech</td></tr>
+        <tr><td>Retro</td><td>SFXR, BeepBox, ChipTone</td></tr>
+        <tr><td>AI müzik</td><td>Suno, Udio, Mubert</td></tr>
+        <tr><td>AI SFX</td><td>ElevenLabs SFX</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>⚖️ Lisans Temelleri</h2>
+    <table>
+        <tr><th>Lisans</th><th>Anlamı</th></tr>
+        <tr><td>CC0</td><td>Kamu malı, özgür</td></tr>
+        <tr><td>CC-BY</td><td>İsim zorunlu</td></tr>
+        <tr><td>CC-BY-SA</td><td>Aynı lisans devam</td></tr>
+        <tr><td>CC-NC</td><td>Ticari YASAK</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>📝 Credits Dosyası</h3>
+    <ul>
+        <li><code>CREDITS.md</code> ya da oyun içi "Krediler"</li>
+        <li>Kullandığın her asset'i listele</li>
+        <li>Lisans bağlantısı da ver</li>
+    </ul>
+</div></section>
+
+<!-- ========== 9. AI ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 9</span>
+    <h1>🤖 Oyuna AI Eklemek</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>Klasik Oyun AI</h2>
+    <ul>
+        <li>State Machine (FSM)</li>
+        <li>A* Pathfinding</li>
+        <li>Boids / Flocking</li>
+        <li>Decision / Behavior Tree</li>
+        <li>Utility AI</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>State Machine</h3>
+    <ul>
+        <li>Düşman: idle → patrol → chase → attack</li>
+        <li>AI'a "FSM ile yaz" demek harika sonuç</li>
+        <li>En yaygın düşman AI tekniği</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>A* Pathfinding</h3>
+    <ul>
+        <li>Grid veya node üzerinde en kısa yol</li>
+        <li>RTS, puzzle, NPC için temel</li>
+        <li>AI kodu çok iyi üretir</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>LLM-based NPC</h3>
+    <ul>
+        <li>Konuşan NPC'ler (GPT/Claude API)</li>
+        <li>Karakter tutarlılığı için system prompt</li>
+        <li>Maliyet ve gecikme dikkat</li>
+    </ul>
+</div></section>
+
+<!-- ========== 10. DAĞITIM ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 10</span>
+    <h1>🚀 Oyun Dağıtımı</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>İndie Platformlar</h2>
+    <table>
+        <tr><th>Platform</th><th>Özellik</th></tr>
+        <tr><td><strong>itch.io</strong></td><td>İndie standart, ücretsiz</td></tr>
+        <tr><td>Newgrounds</td><td>Klasik flash mirası</td></tr>
+        <tr><td>GameJolt</td><td>Topluluk odaklı</td></tr>
+        <tr><td>Kongregate</td><td>Tarayıcı oyunları</td></tr>
+    </table>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Web Hosting</h3>
+    <ul>
+        <li><strong>GitHub Pages</strong> — ücretsiz</li>
+        <li>Vercel · Netlify</li>
+        <li>CrazyGames, Poki — revenue share</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Profesyonel</h3>
+    <ul>
+        <li>Steam (100$ + onay süreci)</li>
+        <li>GOG · Epic Games Store</li>
+        <li>Google Play · App Store</li>
+    </ul>
+</div></section>
+
+<!-- ========== 11. İLHAM ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 11</span>
+    <h1>💡 İlham Kaynakları</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>Fikir Jeneratörleri</h2>
+    <ul>
+        <li>Game Idea Generator siteleri</li>
+        <li>itch.io Jam sayfaları</li>
+        <li>Ludum Dare, Global Game Jam, GMTK Jam</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🕹️ Retro Oyun Arşivleri</h3>
+    <ul>
+        <li>MobyGames · Giant Bomb</li>
+        <li>Hardcore Gaming 101</li>
+        <li>Internet Arcade · My Abandonware</li>
+        <li>The Cutting Room Floor</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🧩 Puzzle Kaynakları</h3>
+    <ul>
+        <li>Wikipedia puzzle kategorileri</li>
+        <li>BrainBashers · Nikoli</li>
+        <li>PuzzleScript (tarayıcıda yapar)</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>📺 YouTube Kanalları</h3>
+    <ul>
+        <li>Game Maker's Toolkit</li>
+        <li>Extra Credits</li>
+        <li>Sebastian Lague</li>
+        <li>DevDuck · Thor High Heels</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>📚 Kitaplar</h3>
+    <ul>
+        <li>The Art of Game Design — Jesse Schell</li>
+        <li>A Theory of Fun — Raph Koster</li>
+        <li>How Games Move Us — Katherine Isbister</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🎯 Vibe Coder Yöntemi</h3>
+    <ol>
+        <li>Sevdiğin bir eski oyun seç</li>
+        <li>Wikipedia'da mekaniğini oku</li>
+        <li>1-2 kuralı değiştir</li>
+        <li>AI'a anlat</li>
+    </ol>
+</div></section>
+
+<!-- ========== 12. LLM SINIRLARI ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 12</span>
+    <h1>⚠️ LLM'in Sınırları</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>Temel Gerçek</h2>
+    <p class="big">LLM'ler <em>istatistiksel örüntü</em> makineleri.</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Sonuç #1 — Yaygın Kalıplar</h3>
+    <p class="tip">✅ Yaygın kalıplarda <strong>çok güçlüler</strong>.</p>
+    <p>Tetris, Snake, platformer çarpışması, A* — ezbere üretir.</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Sonuç #2 — Orijinal Kural</h3>
+    <p class="warn">⚠️ Eğitim verisinde olmayan şeyi <em>uydurur</em>.</p>
+    <p>Özgün kural → tanıdık bir benzere indirger.</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Sonuç #3 — Hallucination</h3>
+    <p class="warn">❌ Hayali API'ler.</p>
+    <p>Var olmayan fonksiyon/parametre yazar — az popüler kütüphanelerde sık.</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Sonuç #4 — Uzun Zincir</h3>
+    <p class="warn">🧩 Uzun mantık zinciri zayıflığı.</p>
+    <p>5-10 kural iç içe geçince çelişkileri fark etmez.</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Sonuç #5 — Context Window</h3>
+    <ul>
+        <li>Oyun büyüdükçe AI "unutur"</li>
+        <li>1500 satırda başı unutur</li>
+        <li>Kendisiyle çelişen kod üretir</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Çözüm: Modüler Kod</h3>
+    <ul>
+        <li>Kodu küçük dosyalara böl</li>
+        <li>AI'ya sadece ilgili dosyaları ver</li>
+        <li>Interface sözleşmesini sabit tut</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Sonuç #6 — Lost in the Middle</h3>
+    <ul>
+        <li>Uzun promptta <em>ortadaki</em> bilgi atlanır</li>
+        <li>Başa ve sona koy kritik kuralları</li>
+        <li>Liu et al. 2023 — ana makale</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Sonuç #7 — Sanatsal Vizyon</h3>
+    <ul>
+        <li>"Hüzünlü ama umutlu" zor iş</li>
+        <li>AI estetik klişeye çekilir</li>
+        <li>Vizyon sizde, AI'a parça parça iş</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Sonuç #8 — Game Feel</h3>
+    <ul>
+        <li>Hissiyat parametre değerlerinde</li>
+        <li>AI makul tahmin eder</li>
+        <li>İnce ayar <em>insan kararı</em></li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>Sonuç #9 — Mimari</h3>
+    <ul>
+        <li>50+ dosya projelerde global tutarsızlık</li>
+        <li>Sizin "mimar" olmanız şart</li>
+        <li>Bu noktada yeniden yazma yaygın</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🔬 Akademik Kaynaklar (1/2)</h2>
+    <ul>
+        <li>HumanEval / Codex (Chen 2021)</li>
+        <li>PlanBench (Valmeekam 2022)</li>
+        <li>Faith and Fate (Dziri 2023)</li>
+        <li>Lost in the Middle (Liu 2023)</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>🔬 Akademik Kaynaklar (2/2)</h3>
+    <ul>
+        <li>Reversal Curse (Berglund 2023)</li>
+        <li>LLM Reasoning Survey (Mondorf 2024)</li>
+        <li>PCG via LLMs (Sudhakaran 2024)</li>
+        <li>Game Generation by LLMs (Todd 2023)</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>📺 Pratik Kaynaklar</h2>
+    <ul>
+        <li>Simon Willison (blog)</li>
+        <li>Latent Space (podcast)</li>
+        <li>Andrej Karpathy (YouTube)</li>
+        <li>AI and Games (Tommy Thompson)</li>
+        <li>r/LocalLLaMA · r/ChatGPTCoding</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🛠️ Pratik Stratejiler</h2>
+    <ul>
+        <li>"Tanıdık + tek değişiklik" tarifi</li>
+        <li>Kuralları tek tek doğrulat</li>
+        <li>Küçük parçalar halinde sor</li>
+        <li>Önemli kuralları prompta başa/sona koy</li>
+        <li>Git ile her adımı commit et</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>🛑 Gerçekçi Beklenti</h2>
+    <p class="warn">Tam orijinal akademik mekanik algoritması tasarlıyorsanız, AI tek başına <em>çözemez</em>. Algoritmanın doğruluğu sizin kontrolünüzde kalmalı.</p>
+</div></section>
+
+<!-- ========== 13. YAPILABİLECEK HATALAR ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">BÖLÜM 13</span>
+    <h1>🧩 Yapılabilecek Hatalar</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>1. Tek seferde büyük istemek</h3>
+    <p>❌ "MMORPG yap" · ✅ Önce login ekranı</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>2. Net olmayan prompt</h3>
+    <p>❌ "Eğlenceli yap" · ✅ "İlk 10 sn sıkıcı, onboarding ekle"</p>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>3. AI'a körü körüne güvenmek</h3>
+    <ul>
+        <li>Her kuralı test et</li>
+        <li>Hayali API'lere dikkat</li>
+        <li>Console log + elle oyna</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>4. Git kullanmamak</h3>
+    <ul>
+        <li>Her büyük değişim öncesi commit</li>
+        <li>AI bozdurursa reset hayat kurtarır</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>5. Performansı unutmak</h3>
+    <ul>
+        <li>Object pooling (mermi, partikül)</li>
+        <li>Sprite atlas</li>
+        <li>Mobil 30 FPS hedefi</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>6. Asset lisansını atlamak</h3>
+    <ul>
+        <li>CC-NC ile ticari oyun → sorun</li>
+        <li>Asset kaynağını not et</li>
+        <li>CREDITS.md şart</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h3>7. Playtest etmemek</h3>
+    <ul>
+        <li>Kendi kendine test yetersiz</li>
+        <li>Başkası oynasın</li>
+        <li>Konuşmadan izle</li>
+    </ul>
+</div></section>
+
+<!-- ========== KAPANIŞ ========== -->
+<section><div class="slide-body center">
+    <span class="section-tag">KAPANIŞ</span>
+    <h1>🎮 Özet</h1>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>Anahtar Mesajlar</h2>
+    <ul>
+        <li>Vibe coding = niyet anlatmak</li>
+        <li>Küçük başla, sık iterasyon</li>
+        <li>AI yaygın kalıpta güçlü, novel'de zayıf</li>
+        <li>Sanatsal vizyon sizde kalır</li>
+        <li>Playtest ve etik şart</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body">
+    <h2>Sıradaki Adım</h2>
+    <ul>
+        <li>Bolt.new'de 30 dakikalık deneme</li>
+        <li>Tek mekanik → çalışır → üstüne ekle</li>
+        <li>itch.io'ya koy, geri bildirim al</li>
+        <li>Bir sonraki hafta iyileştir</li>
+    </ul>
+</div></section>
+
+<section><div class="slide-body center">
+    <h1>Teşekkürler!</h1>
+    <p class="subtitle">Soru-cevap · Atölye · İyi oyunlar!</p>
+    <p style="margin-top:1.5em;font-size:0.7em;" class="subtitle">Detaylı notlar: <code>vibe_coding_game_cursor.html</code></p>
+</div></section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+
+<script>
+Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'slide',
+    width: 1280,
+    height: 800,
+    margin: 0.04,
+    minScale: 0.2,
+    maxScale: 1.8,
+    center: false,
+    plugins: [RevealHighlight, RevealNotes]
+});
+
+const root = document.documentElement;
+const btn = document.getElementById('themeToggle');
+
+function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    localStorage.setItem('vc-slide-theme', theme);
+    btn.textContent = theme === 'dark' ? '☀️ Açık' : '🌙 Koyu';
+    if (window.mermaid) {
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: theme === 'dark' ? 'dark' : 'default',
+            themeVariables: theme === 'dark'
+                ? { primaryColor: '#34d399', primaryTextColor: '#f3f4f6', primaryBorderColor: '#34d399', lineColor: '#9ca3af', background: '#151a2e' }
+                : { primaryColor: '#d1fae5', primaryTextColor: '#111827', primaryBorderColor: '#059669', lineColor: '#4b5563' }
+        });
+        document.querySelectorAll('.mermaid').forEach(el => {
+            if (!el.dataset.src) el.dataset.src = el.textContent;
+            el.removeAttribute('data-processed');
+            el.innerHTML = el.dataset.src;
+        });
+        mermaid.run({ querySelector: '.mermaid' });
+    }
+}
+
+const initial = localStorage.getItem('vc-slide-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+applyTheme(initial);
+btn.addEventListener('click', () => applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+document.querySelectorAll('.prompt').forEach((box) => {
+    const b = document.createElement('button');
+    b.className = 'copy-btn';
+    b.type = 'button';
+    b.innerHTML = '📋';
+    b.title = 'Kopyala';
+    b.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const text = box.textContent.replace(/^🎮 Örnek Prompt\s*/, '').trim();
+        try {
+            await navigator.clipboard.writeText(text);
+            b.classList.add('copied');
+            b.innerHTML = '✓';
+            setTimeout(() => { b.classList.remove('copied'); b.innerHTML = '📋'; }, 1500);
+        } catch(_) {}
+    });
+    box.appendChild(b);
+});
+</script>
+</body>
+</html>
